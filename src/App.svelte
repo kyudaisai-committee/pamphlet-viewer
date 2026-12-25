@@ -66,7 +66,9 @@
 		margin: 0;
 		background: #111416;
 		color: #e4e7e9;
-		font: 14px/1.5 system-ui, sans-serif;
+		font:
+			14px/1.5 system-ui,
+			sans-serif;
 	}
 
 	main {

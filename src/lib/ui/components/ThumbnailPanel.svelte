@@ -5,6 +5,7 @@
 
 	import type { PageVisual } from "@/lib/document/page-source";
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
+
 	import PageCanvas from "./PageCanvas.svelte";
 	import {
 		calculateThumbnailColumnCount,
@@ -22,13 +23,7 @@
 		onSelectPage(page: number): void;
 	}
 
-	let {
-		pageCount,
-		currentPages,
-		visuals,
-		onVisiblePagesChange,
-		onSelectPage,
-	}: Props = $props();
+	let { pageCount, currentPages, visuals, onVisiblePagesChange, onSelectPage }: Props = $props();
 	const messages = useViewerMessages();
 	let scrollContainer = $state<HTMLElement>();
 	let columnCount = $state(1);
@@ -96,7 +91,8 @@
 		visibleEndRow = range.endRow;
 		const visiblePageIndexes = Array.from(
 			{ length: range.endRow - range.startRow },
-			(_, offset) => getThumbnailPageIndexesForRow(range.startRow + offset, pageCount, nextColumnCount),
+			(_, offset) =>
+				getThumbnailPageIndexesForRow(range.startRow + offset, pageCount, nextColumnCount),
 		).flat();
 		onVisiblePagesChange(visiblePageIndexes);
 	}
@@ -111,25 +107,39 @@
 		onscroll={updateVisiblePages}
 	>
 		<div class="thumbnail-list" style:--thumbnail-column-count={columnCount}>
-			<div class="virtual-spacer" aria-hidden="true" style:height={`${visibleStartRow * THUMBNAIL_ROW_HEIGHT}px`}></div>
+			<div
+				class="virtual-spacer"
+				aria-hidden="true"
+				style:height={`${visibleStartRow * THUMBNAIL_ROW_HEIGHT}px`}
+			></div>
 			{#each renderedRows as row (row.rowIndex)}
 				<div class="thumbnail-row">
 					{#each row.pageIndexes as pageIndex (pageIndex)}
-						{@const visual = visuals[pageIndex]}
-						<div class="thumbnail-entry-wrapper" role="listitem" data-page-index={pageIndex}>
+						{const visual = $derived(visuals[pageIndex])}
+						{const current = $derived(currentPages.includes(pageIndex))}
+						<div
+							class="thumbnail-entry-wrapper"
+							role="listitem"
+							data-page-index={pageIndex}
+						>
 							<button
-								class="thumbnail-entry"
-								class:current={currentPages.includes(pageIndex)}
-								class:current-cover={pageIndex === 0 && currentPages.includes(pageIndex)}
+								class={[
+									"thumbnail-entry",
+									{ current, "current-cover": pageIndex === 0 && current },
+								]}
 								data-page-index={pageIndex}
-								aria-current={currentPages.includes(pageIndex) ? "page" : undefined}
+								aria-current={current ? "page" : undefined}
 								aria-label={messages.showThumbnailPage(pageIndex + 1)}
 								type="button"
 								onclick={() => onSelectPage(pageIndex + 1)}
 							>
 								<span class="thumbnail-preview" aria-hidden="true">
 									{#if visual !== undefined}
-										<PageCanvas visual={visual} label={messages.pageLabel(pageIndex + 1)} decorative />
+										<PageCanvas
+											{visual}
+											label={messages.pageLabel(pageIndex + 1)}
+											decorative
+										/>
 									{:else}
 										<span class="thumbnail-placeholder"></span>
 									{/if}
@@ -153,117 +163,120 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.thumbnail-panel {
-		box-sizing: border-box;
-		display: grid;
-		grid-template-rows: minmax(0, 1fr);
-		width: 100%;
-		height: 100%;
-		min-width: 0;
-		min-height: 0;
-
-		.thumbnail-scroll {
+		.thumbnail-panel {
+			box-sizing: border-box;
+			display: grid;
+			grid-template-rows: minmax(0, 1fr);
+			width: 100%;
+			height: 100%;
+			min-width: 0;
 			min-height: 0;
-			overflow: auto;
-			overscroll-behavior: contain;
-			scrollbar-color: #59616a transparent;
 
-			.thumbnail-list {
-				display: flex;
-				flex-direction: column;
-				min-height: 100%;
+			.thumbnail-scroll {
+				min-height: 0;
+				overflow: auto;
+				overscroll-behavior: contain;
+				scrollbar-color: #59616a transparent;
 
-				.thumbnail-row {
-					box-sizing: border-box;
-					display: grid;
-					grid-template-columns: repeat(var(--thumbnail-column-count), minmax(0, 1fr));
-					gap: 8px;
-					flex: 0 0 160px;
-					height: 160px;
-					padding-inline: 8px;
-				}
+				.thumbnail-list {
+					display: flex;
+					flex-direction: column;
+					min-height: 100%;
 
-				.thumbnail-entry-wrapper {
-					box-sizing: border-box;
-					display: grid;
-					place-items: center;
-					min-width: 0;
-					min-height: 0;
-
-					.thumbnail-entry {
+					.thumbnail-row {
 						box-sizing: border-box;
 						display: grid;
-						grid-template-rows: minmax(0, 1fr) auto;
-						gap: 5px;
-						width: 100%;
-						height: 152px;
+						grid-template-columns: repeat(
+							var(--thumbnail-column-count),
+							minmax(0, 1fr)
+						);
+						gap: 8px;
+						flex: 0 0 160px;
+						height: 160px;
+						padding-inline: 8px;
+					}
+
+					.thumbnail-entry-wrapper {
+						box-sizing: border-box;
+						display: grid;
+						place-items: center;
+						min-width: 0;
 						min-height: 0;
-						margin: 0;
-						padding: 7px;
-						border: var(--pamphlet-viewer-border-width) solid transparent;
-						border-radius: var(--pamphlet-viewer-panel-radius);
-						background: transparent;
-						color: #c6cbd1;
-						font: inherit;
-						cursor: pointer;
-						overflow: hidden;
 
-						&.current {
-							border-color: var(--pamphlet-viewer-accent, #a8c5bc);
-							background: var(--pamphlet-viewer-thumbnail-current);
-							color: #f3f5f4;
-						}
-
-						&.current-cover {
-							border-inline-start-width: 3px;
-						}
-
-						@media (hover: hover) {
-							&:hover:not(.current) {
-								background: var(--pamphlet-viewer-thumbnail-hover);
-							}
-						}
-
-						&:focus-visible {
-							outline: var(--pamphlet-viewer-focus-ring);
-							outline-offset: var(--pamphlet-viewer-focus-ring-offset);
-						}
-
-						.thumbnail-preview {
+						.thumbnail-entry {
 							box-sizing: border-box;
 							display: grid;
-							grid-template-columns: minmax(0, 1fr);
-							grid-template-rows: minmax(0, 1fr);
-							place-items: center;
+							grid-template-rows: minmax(0, 1fr) auto;
+							gap: 5px;
 							width: 100%;
-							height: 100%;
-							min-width: 0;
+							height: 152px;
 							min-height: 0;
+							margin: 0;
+							padding: 7px;
+							border: var(--pamphlet-viewer-border-width) solid transparent;
+							border-radius: var(--pamphlet-viewer-panel-radius);
+							background: transparent;
+							color: #c6cbd1;
+							font: inherit;
+							cursor: pointer;
 							overflow: hidden;
-							border: var(--pamphlet-viewer-border-width) solid #454b52;
-							background: #171a1e;
 
-							:global(.page-visual),
-							:global(.page-canvas) {
-								background: transparent;
+							&.current {
+								border-color: var(--pamphlet-viewer-accent, #a8c5bc);
+								background: var(--pamphlet-viewer-thumbnail-current);
+								color: #f3f5f4;
 							}
 
-							.thumbnail-placeholder {
-								width: 42%;
-								height: 88%;
-								background: #30353a;
+							&.current-cover {
+								border-inline-start-width: 3px;
+							}
+
+							@media (hover: hover) {
+								&:hover:not(.current) {
+									background: var(--pamphlet-viewer-thumbnail-hover);
+								}
+							}
+
+							&:focus-visible {
+								outline: var(--pamphlet-viewer-focus-ring);
+								outline-offset: var(--pamphlet-viewer-focus-ring-offset);
+							}
+
+							.thumbnail-preview {
+								box-sizing: border-box;
+								display: grid;
+								grid-template-columns: minmax(0, 1fr);
+								grid-template-rows: minmax(0, 1fr);
+								place-items: center;
+								width: 100%;
+								height: 100%;
+								min-width: 0;
+								min-height: 0;
+								overflow: hidden;
+								border: var(--pamphlet-viewer-border-width) solid #454b52;
+								background: #171a1e;
+
+								:global(.page-visual),
+								:global(.page-canvas) {
+									background: transparent;
+								}
+
+								.thumbnail-placeholder {
+									width: 42%;
+									height: 88%;
+									background: #30353a;
+								}
+							}
+
+							.thumbnail-label {
+								font-size: 11px;
+								font-variant-numeric: tabular-nums;
+								text-align: center;
 							}
 						}
-
-						.thumbnail-label {
-							font-size: 11px;
-							font-variant-numeric: tabular-nums;
-							text-align: center;
-						}
+					}
+				}
 			}
 		}
-	}
-	}
-	}
 	}
 </style>

@@ -2,6 +2,7 @@
 
 <script lang="ts">
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
+
 	import type { ReaderPanelTab } from "./reader-panel-state";
 	import ViewerNavigationControls from "./ViewerNavigationControls.svelte";
 
@@ -37,7 +38,8 @@
 	const messages = useViewerMessages();
 
 	function onToolbarKeydown(event: KeyboardEvent): void {
-		if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+		if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)
+			return;
 		if (event.key === "ArrowLeft" || event.key === "PageUp") {
 			event.preventDefault();
 			onPrevious();
@@ -77,53 +79,53 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.toolbar-container {
-		box-sizing: border-box;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0;
-		width: 100%;
-		min-width: 0;
-		min-height: var(--pamphlet-viewer-toolbar-height);
-		padding: var(--pamphlet-viewer-toolbar-padding-block)
-			var(--pamphlet-viewer-toolbar-padding-inline);
-		border-bottom: var(--pamphlet-viewer-border-width) solid
-			var(--pamphlet-viewer-border, #3b4148);
-		background: var(--pamphlet-viewer-toolbar, #24282e);
-
-		.toolbar {
-			display: flex;
-			align-items: center;
-			min-width: max-content;
-		}
-	}
-
-	@container reader-toolbar (max-width: 700px) {
 		.toolbar-container {
-			min-height: 0;
-			padding: 0;
-			border: 0;
-			background: transparent;
+			box-sizing: border-box;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0;
+			width: 100%;
+			min-width: 0;
+			min-height: var(--pamphlet-viewer-toolbar-height);
+			padding: var(--pamphlet-viewer-toolbar-padding-block)
+				var(--pamphlet-viewer-toolbar-padding-inline);
+			border-bottom: var(--pamphlet-viewer-border-width) solid
+				var(--pamphlet-viewer-border, #3b4148);
+			background: var(--pamphlet-viewer-toolbar, #24282e);
 
 			.toolbar {
-				box-sizing: border-box;
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				flex-wrap: wrap;
-				gap: var(--pamphlet-viewer-compact-toolbar-gap);
-				position: relative;
-				width: 100%;
-				min-height: var(--pamphlet-viewer-compact-toolbar-height);
-				min-width: 0;
-				padding: var(--pamphlet-viewer-compact-toolbar-padding);
-				border-top: var(--pamphlet-viewer-border-width) solid
-					var(--pamphlet-viewer-border, #3b4148);
-				background: var(--pamphlet-viewer-toolbar, #24282e);
+				min-width: max-content;
 			}
 		}
-	}
+
+		@container reader-toolbar (max-width: 700px) {
+			.toolbar-container {
+				min-height: 0;
+				padding: 0;
+				border: 0;
+				background: transparent;
+
+				.toolbar {
+					box-sizing: border-box;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					flex-wrap: wrap;
+					gap: var(--pamphlet-viewer-compact-toolbar-gap);
+					position: relative;
+					width: 100%;
+					min-height: var(--pamphlet-viewer-compact-toolbar-height);
+					min-width: 0;
+					padding: var(--pamphlet-viewer-compact-toolbar-padding);
+					border-top: var(--pamphlet-viewer-border-width) solid
+						var(--pamphlet-viewer-border, #3b4148);
+					background: var(--pamphlet-viewer-toolbar, #24282e);
+				}
+			}
+		}
 	}
 </style>

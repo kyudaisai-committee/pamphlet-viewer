@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 
 <script lang="ts">
-	import type { PamphletChapter } from "@/lib/public-api";
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
+	import type { PamphletChapter } from "@/lib/public-api";
 
 	interface Props {
 		chapters: readonly PamphletChapter[];
@@ -16,11 +16,10 @@
 
 <ul class="chapter-list" aria-label={messages.tableOfContents}>
 	{#each chapters as chapter (chapter.page)}
-		{@const current = chapter.page === currentChapterPage}
+		{const current = $derived(chapter.page === currentChapterPage)}
 		<li>
 			<button
-				class="chapter-entry"
-				class:current
+				class={["chapter-entry", { current }]}
 				data-chapter-page={chapter.page}
 				aria-current={current ? "page" : undefined}
 				type="button"

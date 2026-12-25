@@ -10,8 +10,9 @@
 	} from "@lucide/svelte";
 
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
-	import type { ReaderPanelTab } from "./reader-panel-state";
+
 	import MenuBar from "./MenuBar.svelte";
+	import type { ReaderPanelTab } from "./reader-panel-state";
 
 	interface Props {
 		page: number;
@@ -102,7 +103,9 @@
 				class="icon-button panel-toggle"
 				data-panel-toggle="chapters"
 				type="button"
-				aria-label={panel === "chapters" ? messages.closePanel : messages.openTableOfContents}
+				aria-label={
+					panel === "chapters" ? messages.closePanel : messages.openTableOfContents
+				}
 				aria-expanded={panel === "chapters"}
 				title={panel === "chapters" ? messages.closePanel : messages.openTableOfContents}
 				onclick={() => onTogglePanel("chapters")}

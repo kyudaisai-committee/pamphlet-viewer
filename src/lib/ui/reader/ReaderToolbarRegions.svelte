@@ -21,7 +21,11 @@
 >
 	{@render left()}
 </div>
-<div class="settings-region" data-reader-region={layout.right.region} data-toolbar-side={layout.right.side}>
+<div
+	class="settings-region"
+	data-reader-region={layout.right.region}
+	data-toolbar-side={layout.right.side}
+>
 	{@render right()}
 </div>
 
@@ -29,38 +33,38 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.layout {
-	.navigation-region,
-	.settings-region {
-		min-width: 0;
-	}
-
-	[data-toolbar-side="left"] {
-		grid-column: 1;
-		grid-row: 1;
-	}
-
-	[data-toolbar-side="right"] {
-		grid-column: 2;
-		grid-row: 1;
-	}
-
-	@container pamphlet-reader (min-width: 701px) and (max-width: 837px) {
+		.navigation-region,
 		.settings-region {
-			grid-column: 1 / -1;
-			grid-row: 2;
-		}
-	}
-
-	@container pamphlet-reader (max-width: 700px) {
-		[data-toolbar-side="right"] {
-			grid-column: 1 / -1;
-			grid-row: 1;
+			min-width: 0;
 		}
 
 		[data-toolbar-side="left"] {
-			grid-column: 1 / -1;
-			grid-row: 5;
+			grid-column: 1;
+			grid-row: 1;
 		}
-	}
+
+		[data-toolbar-side="right"] {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		@container pamphlet-reader (min-width: 701px) and (max-width: 837px) {
+			.settings-region {
+				grid-column: 1 / -1;
+				grid-row: 2;
+			}
+		}
+
+		@container pamphlet-reader (max-width: 700px) {
+			[data-toolbar-side="right"] {
+				grid-column: 1 / -1;
+				grid-row: 1;
+			}
+
+			[data-toolbar-side="left"] {
+				grid-column: 1 / -1;
+				grid-row: 5;
+			}
+		}
 	}
 </style>

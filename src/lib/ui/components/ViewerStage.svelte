@@ -4,13 +4,17 @@
 	import { onMount } from "svelte";
 
 	import type { PageVisual } from "@/lib/document/page-source";
+	import type { ViewportSize } from "@/lib/domain/navigation/layout";
+	import {
+		detectPageSwipeDirection,
+		ReaderGestureController,
+	} from "@/lib/domain/navigation/reader-gesture";
+	import type { GesturePoint } from "@/lib/domain/navigation/reader-gesture";
+	import { calculateWheelZoom } from "@/lib/domain/navigation/reader-wheel-zoom";
 	import type { PageRenderPlan } from "@/lib/domain/rendering/render-plan";
 	import type { ViewerFailure, ViewerPhase } from "@/lib/domain/viewer/viewer-controller.svelte";
-	import type { ViewportSize } from "@/lib/domain/navigation/layout";
-	import { detectPageSwipeDirection, ReaderGestureController } from "@/lib/domain/navigation/reader-gesture";
-	import { calculateWheelZoom } from "@/lib/domain/navigation/reader-wheel-zoom";
-	import type { GesturePoint } from "@/lib/domain/navigation/reader-gesture";
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
+
 	import PageCanvas from "./PageCanvas.svelte";
 	import RenderingFeedback from "./RenderingFeedback.svelte";
 	import ViewerStatusMessage from "./ViewerStatusMessage.svelte";
@@ -86,7 +90,10 @@
 	function updateViewport(): void {
 		if (pageArea === undefined) return;
 		const bounds = pageArea.getBoundingClientRect();
-		onViewportChange({ width: Math.max(0, bounds.width - 48), height: Math.max(0, bounds.height - 48) });
+		onViewportChange({
+			width: Math.max(0, bounds.width - 48),
+			height: Math.max(0, bounds.height - 48),
+		});
 	}
 
 	function onPointerDown(event: PointerEvent): void {
@@ -101,11 +108,7 @@
 			return;
 		}
 		const point = { x: event.clientX, y: event.clientY };
-		const accepted = gestures.pointerDown(
-			event.pointerId,
-			point,
-			zoom,
-		);
+		const accepted = gestures.pointerDown(event.pointerId, point, zoom);
 		if (!accepted) return;
 		if (gestures.activePointerCount === 1) {
 			swipeCandidate =
@@ -127,10 +130,10 @@
 
 	function startsInInteractiveElement(event: PointerEvent): boolean {
 		return (
-		event.target instanceof Element &&
-		event.target.closest(
-			'button, a[href], input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="button"], [tabindex]:not([tabindex="-1"])',
-		) !== null
+			event.target instanceof Element &&
+			event.target.closest(
+				'button, a[href], input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="button"], [tabindex]:not([tabindex="-1"])',
+			) !== null
 		);
 	}
 
@@ -145,7 +148,10 @@
 	}
 
 	function onPointerMove(event: PointerEvent): void {
-		const update = gestures.pointerMove(event.pointerId, { x: event.clientX, y: event.clientY });
+		const update = gestures.pointerMove(event.pointerId, {
+			x: event.clientX,
+			y: event.clientY,
+		});
 		if (update === null) return;
 		if (update.type === "zoom") {
 			event.preventDefault();
@@ -168,13 +174,14 @@
 			zoom <= 1 &&
 			pageArea !== undefined &&
 			!hasHorizontalOverflow(pageArea);
-		const direction = candidate !== null && canNavigate
-			? detectPageSwipeDirection(
-					candidate.start,
-					{ x: event.clientX, y: event.clientY },
-					event.timeStamp - candidate.startedAt,
-				)
-			: null;
+		const direction =
+			candidate !== null && canNavigate
+				? detectPageSwipeDirection(
+						candidate.start,
+						{ x: event.clientX, y: event.clientY },
+						event.timeStamp - candidate.startedAt,
+					)
+				: null;
 		if (event.type !== "pointerup" || candidate?.pointerId === event.pointerId) {
 			swipeCandidate = null;
 		}
@@ -204,7 +211,12 @@
 
 	function onKeydown(event: KeyboardEvent): void {
 		if (event.target !== pageArea) return;
-		if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "Home" || event.key === "End") {
+		if (
+			event.key === "ArrowUp" ||
+			event.key === "ArrowDown" ||
+			event.key === "Home" ||
+			event.key === "End"
+		) {
 			onUserScroll();
 			return;
 		}
@@ -233,103 +245,106 @@
 	}
 </script>
 
-	<div class="stage-viewport">
-		<section
-			class="page-area"
-			class:zoomed={zoom > 1}
-			class:dragging={pointerActive && hasScrollableContent()}
-			aria-label={messages.pageDisplayArea}
-			aria-keyshortcuts="ArrowLeft ArrowRight PageUp PageDown"
-			tabindex="-1"
-			bind:this={pageArea}
-		>
-			{#if pages.length > 0 && phase !== "error"}
-				<div class="viewer-pages" class:spread={pages.length === 2}>
-					{#each pages as page (page.pageIndex)}
-						<div
-							class="page-frame"
-							data-page-index={page.pageIndex}
-							style:width={`${page.plan.displayWidth}px`}
-							style:height={`${page.plan.displayHeight}px`}
-						>
-							<PageCanvas visual={page.visual} label={messages.pageLabel(page.pageIndex + 1)} />
-						</div>
-					{/each}
-				</div>
-			{:else}
-				<ViewerStatusMessage {phase} {failure} onRetry={onRetry} />
-			{/if}
-		</section>
+<div class="stage-viewport">
+	<section
+		class={[
+			"page-area",
+			{ zoomed: zoom > 1, dragging: pointerActive && hasScrollableContent() },
+		]}
+		aria-label={messages.pageDisplayArea}
+		aria-keyshortcuts="ArrowLeft ArrowRight PageUp PageDown"
+		tabindex="-1"
+		bind:this={pageArea}
+	>
 		{#if pages.length > 0 && phase !== "error"}
-			<RenderingFeedback requestId={pendingRenderRequestId} />
+			<div class={["viewer-pages", { spread: pages.length === 2 }]}>
+				{#each pages as page (page.pageIndex)}
+					<div
+						class="page-frame"
+						data-page-index={page.pageIndex}
+						style:width={`${page.plan.displayWidth}px`}
+						style:height={`${page.plan.displayHeight}px`}
+					>
+						<PageCanvas
+							visual={page.visual}
+							label={messages.pageLabel(page.pageIndex + 1)}
+						/>
+					</div>
+				{/each}
+			</div>
+		{:else}
+			<ViewerStatusMessage {phase} {failure} {onRetry} />
 		{/if}
-	</div>
+	</section>
+	{#if pages.length > 0 && phase !== "error"}
+		<RenderingFeedback requestId={pendingRenderRequestId} />
+	{/if}
+</div>
 
 <style>
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.stage-viewport {
-		box-sizing: border-box;
-		position: relative;
-		display: flex;
-		flex: 1 1 auto;
-		width: 100%;
-		height: 100%;
-		min-width: 0;
-		min-height: 0;
-		overflow: hidden;
-	}
-
-	.page-area {
-		box-sizing: border-box;
-		flex: 1 1 auto;
-		width: 100%;
-		height: 100%;
-		min-width: 0;
-		min-height: 0;
-		overflow: auto;
-		overscroll-behavior: contain;
-		background: var(--pamphlet-viewer-stage, #191c20);
-		touch-action: none;
-		outline: none;
-		cursor: default;
-
-		&:focus-visible {
-			outline: var(--pamphlet-viewer-focus-ring);
-			outline-offset: -3px;
-		}
-
-		&.dragging {
-			cursor: grabbing;
-		}
-
-		.viewer-pages {
+		.stage-viewport {
 			box-sizing: border-box;
+			position: relative;
 			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 4px;
-			width: max-content;
-			min-width: 100%;
-			min-height: 100%;
-			margin-inline: auto;
-			padding: 24px;
+			flex: 1 1 auto;
+			width: 100%;
+			height: 100%;
+			min-width: 0;
+			min-height: 0;
+			overflow: hidden;
+		}
 
-			.page-frame {
+		.page-area {
+			box-sizing: border-box;
+			flex: 1 1 auto;
+			width: 100%;
+			height: 100%;
+			min-width: 0;
+			min-height: 0;
+			overflow: auto;
+			overscroll-behavior: contain;
+			background: var(--pamphlet-viewer-stage, #191c20);
+			touch-action: none;
+			outline: none;
+			cursor: default;
+
+			&:focus-visible {
+				outline: var(--pamphlet-viewer-focus-ring);
+				outline-offset: -3px;
+			}
+
+			&.dragging {
+				cursor: grabbing;
+			}
+
+			.viewer-pages {
 				box-sizing: border-box;
-				flex: 0 0 auto;
-				border: 1px solid #c6c9cb;
-				background: #fff;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 4px;
+				width: max-content;
+				min-width: 100%;
+				min-height: 100%;
+				margin-inline: auto;
+				padding: 24px;
+
+				.page-frame {
+					box-sizing: border-box;
+					flex: 0 0 auto;
+					border: 1px solid #c6c9cb;
+					background: #fff;
+				}
 			}
 		}
 
-	}
-
-	@container reader-toolbar (max-width: 700px) {
-		.page-area.zoomed .viewer-pages {
-			padding-inline: 50cqi;
+		@container reader-toolbar (max-width: 700px) {
+			.page-area.zoomed .viewer-pages {
+				padding-inline: 50cqi;
+			}
 		}
-	}
 	}
 </style>

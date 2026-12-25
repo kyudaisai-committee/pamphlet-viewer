@@ -47,8 +47,7 @@
 			{#each bookmarkPages as savedPage (savedPage)}
 				<li>
 					<button
-						class="bookmark-entry"
-						class:current={savedPage === page}
+						class={["bookmark-entry", { current: savedPage === page }]}
 						data-bookmark-page={savedPage}
 						aria-current={savedPage === page ? "page" : undefined}
 						type="button"

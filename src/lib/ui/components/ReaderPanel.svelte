@@ -5,6 +5,7 @@
 	import type { Snippet } from "svelte";
 
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
+
 	import type { ReaderPanelTab } from "./reader-panel-state";
 
 	interface Props {
@@ -44,17 +45,26 @@
 
 <aside class="reader-panel" aria-labelledby="reader-panel-heading">
 	<header
-		class="panel-heading"
-		class:few-panels={!hasChapters || !hasBookmarks}
-		class:single-panel={!hasChapters && !hasBookmarks}
+		class={[
+			"panel-heading",
+			{
+				"few-panels": !hasChapters || !hasBookmarks,
+				"single-panel": !hasChapters && !hasBookmarks,
+			},
+		]}
 	>
 		<h2 id="reader-panel-heading">{getPanelLabel(panel)}</h2>
-		<button class="panel-close" type="button" aria-label={messages.closePanel} onclick={onClose}>
+		<button
+			class="panel-close"
+			type="button"
+			aria-label={messages.closePanel}
+			onclick={onClose}
+		>
 			<XIcon size={18} aria-hidden="true" />
 		</button>
 		<div class="panel-tabs" role="group" aria-label={messages.readerPanel}>
 			<button
-				class:active={panel === "pages"}
+				class={{ active: panel === "pages" }}
 				type="button"
 				aria-label={messages.pageList}
 				aria-pressed={panel === "pages"}
@@ -65,7 +75,7 @@
 			</button>
 			{#if hasChapters}
 				<button
-					class:active={panel === "chapters"}
+					class={{ active: panel === "chapters" }}
 					type="button"
 					aria-label={messages.tableOfContents}
 					aria-pressed={panel === "chapters"}
@@ -77,7 +87,7 @@
 			{/if}
 			{#if hasBookmarks}
 				<button
-					class:active={panel === "bookmarks"}
+					class={{ active: panel === "bookmarks" }}
 					type="button"
 					aria-label={messages.bookmarkList}
 					aria-pressed={panel === "bookmarks"}

@@ -2,6 +2,7 @@
 
 <script lang="ts">
 	import { RotateCcwIcon, ZoomInIcon, ZoomOutIcon } from "@lucide/svelte";
+
 	import { useViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
 
 	interface Props {
@@ -71,96 +72,95 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.zoom-controls {
-		display: flex;
-		align-items: center;
-		gap: 5px;
+		.zoom-controls {
+			display: flex;
+			align-items: center;
+			gap: 5px;
 
-		button {
-			box-sizing: border-box;
-			min-height: var(--pamphlet-viewer-control-height);
-			padding: var(--pamphlet-viewer-control-padding-block)
-				var(--pamphlet-viewer-control-padding-inline);
-			border: var(--pamphlet-viewer-border-width) solid transparent;
-			border-radius: var(--pamphlet-viewer-control-radius);
-			background: transparent;
-			color: inherit;
-			font: inherit;
-			cursor: pointer;
+			button {
+				box-sizing: border-box;
+				min-height: var(--pamphlet-viewer-control-height);
+				padding: var(--pamphlet-viewer-control-padding-block)
+					var(--pamphlet-viewer-control-padding-inline);
+				border: var(--pamphlet-viewer-border-width) solid transparent;
+				border-radius: var(--pamphlet-viewer-control-radius);
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
 
-			@media (hover: hover) {
-				&:hover:not(:disabled) {
-					background: var(--pamphlet-viewer-control-hover);
+				@media (hover: hover) {
+					&:hover:not(:disabled) {
+						background: var(--pamphlet-viewer-control-hover);
+					}
+				}
+
+				&:focus-visible {
+					outline: var(--pamphlet-viewer-focus-ring);
+					outline-offset: var(--pamphlet-viewer-focus-ring-offset);
+				}
+
+				&:disabled {
+					color: var(--pamphlet-viewer-disabled-text);
+					cursor: not-allowed;
 				}
 			}
 
-			&:focus-visible {
-				outline: var(--pamphlet-viewer-focus-ring);
-				outline-offset: var(--pamphlet-viewer-focus-ring-offset);
+			.icon-button {
+				display: inline-grid;
+				place-items: center;
+				width: var(--pamphlet-viewer-icon-button-width);
+				padding: var(--pamphlet-viewer-control-padding-block);
 			}
-
-			&:disabled {
-				color: var(--pamphlet-viewer-disabled-text);
-				cursor: not-allowed;
-			}
-		}
-
-		.icon-button {
-			display: inline-grid;
-			place-items: center;
-			width: var(--pamphlet-viewer-icon-button-width);
-			padding: var(--pamphlet-viewer-control-padding-block);
-		}
-
-		.zoom-slider {
-			width: clamp(72px, 9cqi, 142px);
-			accent-color: var(--pamphlet-viewer-accent, #a8c5bc);
-		}
-
-		.zoom-level {
-			min-width: 42px;
-			font-size: 12px;
-			font-variant-numeric: tabular-nums;
-			text-align: center;
-		}
-
-		.reset-zoom {
-			padding-inline: 8px;
-			font-size: 12px;
-		}
-
-		.reset-label {
-			display: inline;
-		}
-	}
-
-	@container reader-toolbar (max-width: 700px) {
-		.zoom-controls {
-			flex: 1 1 100%;
-			justify-content: space-between;
-			gap: 3px;
 
 			.zoom-slider {
-				flex: 1 1 56px;
-				width: auto;
-				min-width: 48px;
-				max-width: 180px;
+				width: clamp(72px, 9cqi, 142px);
+				accent-color: var(--pamphlet-viewer-accent, #a8c5bc);
+			}
+
+			.zoom-level {
+				min-width: 42px;
+				font-size: 12px;
+				font-variant-numeric: tabular-nums;
+				text-align: center;
 			}
 
 			.reset-zoom {
-				width: var(--pamphlet-viewer-touch-target-size);
-				padding: 5px;
+				padding-inline: 8px;
+				font-size: 12px;
 			}
 
 			.reset-label {
-				display: none;
-			}
-
-			button {
-				min-height: var(--pamphlet-viewer-touch-target-size);
+				display: inline;
 			}
 		}
-	}
 
+		@container reader-toolbar (max-width: 700px) {
+			.zoom-controls {
+				flex: 1 1 100%;
+				justify-content: space-between;
+				gap: 3px;
+
+				.zoom-slider {
+					flex: 1 1 56px;
+					width: auto;
+					min-width: 48px;
+					max-width: 180px;
+				}
+
+				.reset-zoom {
+					width: var(--pamphlet-viewer-touch-target-size);
+					padding: 5px;
+				}
+
+				.reset-label {
+					display: none;
+				}
+
+				button {
+					min-height: var(--pamphlet-viewer-touch-target-size);
+				}
+			}
+		}
 	}
 </style>
