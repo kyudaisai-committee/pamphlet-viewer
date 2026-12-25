@@ -184,6 +184,9 @@ settings:
 importers:
 
   .:
+    dependenciesMeta:
+      gh:
+        tool: true
     devDependencies:
       '@changesets/cli':
         specifier: ^3.2.0
@@ -227,6 +230,9 @@ importers:
       eslint-plugin-svelte:
         specifier: ^3.24.1
         version: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.77.0))
+      gh:
+        specifier: aqua:cli/cli@^2.108.0
+        version: cli@aqua:cli/cli@2.108.0
       globals:
         specifier: ^17.15.1
         version: 17.15.1
@@ -1423,6 +1429,79 @@ packages:
   chokidar@4.0.3:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
     engines: {node: '>= 14.16.0'}
+
+  cli@aqua:cli/cli@2.108.0:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              gh: bin/gh
+            integrity: sha256-CecP2ZOH5SvgGUExqvusER00BJcMzAqTb3dlS7pfaR4=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              gh: bin/gh
+            integrity: sha256-RrsbB43ITOgXtqFNwe6z4dfH5sFvYahLc+2KL0Rm3wI=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: zip
+            bin:
+              gh: gh_2.108.0_macOS_amd64/bin/gh
+            integrity: sha256-bL7jS0lQg0FMXSRTl0GxzQYorJb47hAHyiBfGko/UMQ=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_amd64.zip
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              gh: gh_2.108.0_macOS_arm64/bin/gh
+            integrity: sha256-HWThijsIycIhCRebTH5x7+5ZhRr9zzamfw2+27d9xQk=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              gh: bin/gh.exe
+            integrity: sha256-+/FsVAxMFn/QtV2hXlLNYu5Ho2vbVOMJJYNpnv8wHvc=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.zip
+          targets:
+            - cpu: x64
+              os: win32
+        - resolution:
+            archive: zip
+            bin:
+              gh: bin/gh.exe
+            integrity: sha256-tcg6ucg26J6753mQJJVWWQO57d+YaIx79K+ImGk8CH4=
+            type: binary
+            url: https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_arm64.zip
+          targets:
+            - cpu: arm64
+              os: win32
+    version: 2.108.0
+    hasBin: true
 
   commander@11.1.0:
     resolution: {integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==}
@@ -3594,6 +3673,8 @@ snapshots:
   chokidar@4.0.3:
     dependencies:
       readdirp: 4.1.2
+
+  cli@aqua:cli/cli@2.108.0: {}
 
   commander@11.1.0: {}
 
