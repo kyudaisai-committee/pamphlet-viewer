@@ -47,20 +47,20 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.page-visual {
-		display: block;
-		width: 100%;
-		height: 100%;
-		background: #fff;
-		line-height: 0;
-
-		canvas {
+		.page-visual {
 			display: block;
 			width: 100%;
 			height: 100%;
 			background: #fff;
-			object-fit: contain;
+			line-height: 0;
+
+			canvas {
+				display: block;
+				width: 100%;
+				height: 100%;
+				background: #fff;
+				object-fit: contain;
+			}
 		}
-	}
 	}
 </style>

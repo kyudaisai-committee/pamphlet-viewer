@@ -49,35 +49,35 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.status {
-		box-sizing: border-box;
-		display: grid;
-		place-content: center;
-		justify-items: center;
-		gap: 12px;
-		min-height: 100%;
-		padding: 24px;
-		color: #c1c6cb;
-		text-align: center;
+		.status {
+			box-sizing: border-box;
+			display: grid;
+			place-content: center;
+			justify-items: center;
+			gap: 12px;
+			min-height: 100%;
+			padding: 24px;
+			color: #c1c6cb;
+			text-align: center;
 
-		&[role="alert"] {
-			color: #f3a6a6;
-		}
+			&[role="alert"] {
+				color: #f3a6a6;
+			}
 
-		button {
-			min-height: var(--pamphlet-viewer-status-action-height);
-			padding: 6px 10px;
-			border: var(--pamphlet-viewer-border-width) solid currentColor;
-			background: transparent;
-			color: inherit;
-			font: inherit;
-			cursor: pointer;
+			button {
+				min-height: var(--pamphlet-viewer-status-action-height);
+				padding: 6px 10px;
+				border: var(--pamphlet-viewer-border-width) solid currentColor;
+				background: transparent;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
 
-			&:focus-visible {
-				outline: var(--pamphlet-viewer-focus-ring);
-				outline-offset: 2px;
+				&:focus-visible {
+					outline: var(--pamphlet-viewer-focus-ring);
+					outline-offset: 2px;
+				}
 			}
 		}
-	}
 	}
 </style>

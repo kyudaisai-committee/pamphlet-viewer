@@ -24,19 +24,19 @@
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.components {
-	.menu-bar-items {
-		display: contents;
-	}
-
-	.menu-bar-spacer {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-
-	@container reader-toolbar (max-width: 700px) {
-		.menu-bar-spacer {
-			display: none;
+		.menu-bar-items {
+			display: contents;
 		}
-	}
+
+		.menu-bar-spacer {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+
+		@container reader-toolbar (max-width: 700px) {
+			.menu-bar-spacer {
+				display: none;
+			}
+		}
 	}
 </style>

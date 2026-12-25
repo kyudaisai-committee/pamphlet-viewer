@@ -1,5 +1,4 @@
 <!-- SPDX-License-Identifier: MIT -->
-
 <svelte:options
 	customElement={{
 		props: {
@@ -23,29 +22,26 @@
 
 	import type { DocumentBackend, PageVisual } from "@/lib/document/page-source";
 	import { PdfiumBackend } from "@/lib/document/pdfium-backend";
+	import { ViewerBookmarks } from "@/lib/domain/bookmarks/viewer-bookmarks.svelte";
+	import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/viewer-config";
+	import {
+		parseFit,
+		parseLayout,
+		resolveDocumentSource,
+	} from "@/lib/domain/configuration/viewer-options";
 	import { resolveLayout, visiblePageIndexes } from "@/lib/domain/navigation/layout";
 	import type { FitMode, LayoutMode, ViewportSize } from "@/lib/domain/navigation/layout";
 	import type { GesturePoint, ZoomAnchor } from "@/lib/domain/navigation/reader-gesture";
+	import type { PageRenderPlan } from "@/lib/domain/rendering/render-plan";
 	import { ViewerController } from "@/lib/domain/viewer/viewer-controller.svelte";
 	import type { RenderInput, ViewerEvent } from "@/lib/domain/viewer/viewer-controller.svelte";
-import { ViewerBookmarks } from "@/lib/domain/bookmarks/viewer-bookmarks.svelte";
-import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/viewer-config";
-	import { parseFit, parseLayout, resolveDocumentSource } from "@/lib/domain/configuration/viewer-options";
-	import type { PageRenderPlan } from "@/lib/domain/rendering/render-plan";
-	import type { PamphletViewerConfig } from "@/lib/public-api";
 	import { resolveViewerLocale } from "@/lib/i18n/locale";
 	import type { ViewerLocale } from "@/lib/i18n/locale";
 	import { createViewerMessages } from "@/lib/i18n/viewer-messages";
 	import { provideViewerMessages } from "@/lib/i18n/viewer-messages-context.svelte";
-	import { subscribeViewerElementConfig } from "./viewer-element-config";
+	import type { PamphletViewerConfig } from "@/lib/public-api";
 	import BookmarkPanel from "@/lib/ui/components/BookmarkPanel.svelte";
 	import ChapterListPanel from "@/lib/ui/components/ChapterListPanel.svelte";
-	import ReaderPanel from "@/lib/ui/components/ReaderPanel.svelte";
-	import ThumbnailPanel from "@/lib/ui/components/ThumbnailPanel.svelte";
-	import ViewerStage from "@/lib/ui/components/ViewerStage.svelte";
-	import ViewerSettingsToolbar from "@/lib/ui/components/ViewerSettingsToolbar.svelte";
-	import ViewerStatusBar from "@/lib/ui/components/ViewerStatusBar.svelte";
-	import ViewerToolbar from "@/lib/ui/components/ViewerToolbar.svelte";
 	import {
 		closeReaderPanel,
 		createReaderPanelState,
@@ -55,12 +51,20 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 		toggleReaderPanel,
 	} from "@/lib/ui/components/reader-panel-state";
 	import type { ReaderPanelState, ReaderPanelTab } from "@/lib/ui/components/reader-panel-state";
-	import ReaderToolbarRegions from "./ReaderToolbarRegions.svelte";
-	import { READER_TOOLBAR_LAYOUT } from "./reader-toolbar-layout";
-	import { ReaderFullscreenController } from "./reader-fullscreen.svelte";
-	import { observeResponsiveReaderOrder } from "./reader-region-order";
+	import ReaderPanel from "@/lib/ui/components/ReaderPanel.svelte";
+	import ThumbnailPanel from "@/lib/ui/components/ThumbnailPanel.svelte";
+	import ViewerSettingsToolbar from "@/lib/ui/components/ViewerSettingsToolbar.svelte";
+	import ViewerStage from "@/lib/ui/components/ViewerStage.svelte";
+	import ViewerStatusBar from "@/lib/ui/components/ViewerStatusBar.svelte";
+	import ViewerToolbar from "@/lib/ui/components/ViewerToolbar.svelte";
 	import { captureZoomAnchor, restoreZoomAnchor } from "@/lib/ui/zoom/reader-zoom-anchor";
 	import { ZoomRenderScheduler } from "@/lib/ui/zoom/zoom-render-scheduler";
+
+	import { ReaderFullscreenController } from "./reader-fullscreen.svelte";
+	import { observeResponsiveReaderOrder } from "./reader-region-order";
+	import { READER_TOOLBAR_LAYOUT } from "./reader-toolbar-layout";
+	import ReaderToolbarRegions from "./ReaderToolbarRegions.svelte";
+	import { subscribeViewerElementConfig } from "./viewer-element-config";
 
 	interface Props {
 		src?: string;
@@ -164,7 +168,8 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 	$effect(() => {
 		if (!localeInitialized) return;
 		const source = src;
-		const activeBackend = backend ?? (disableRangeRequest ? fullResponseBackend : defaultBackend);
+		const activeBackend =
+			backend ?? (disableRangeRequest ? fullResponseBackend : defaultBackend);
 		if (source !== previousSource) {
 			const hadPreviousSource = previousSource.length > 0;
 			previousSource = source;
@@ -256,10 +261,7 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 			untrack(() => {
 				zoomRenderScheduler.schedule(() => {
 					const currentInput = createRenderInput();
-					if (
-						controller.phase !== "ready" ||
-						!sameRenderInput(input, currentInput)
-					) {
+					if (controller.phase !== "ready" || !sameRenderInput(input, currentInput)) {
 						return;
 					}
 					const requestId = controller.requestRender(input);
@@ -330,10 +332,7 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 				host.getAttribute("lang"),
 				host.ownerDocument.documentElement.getAttribute("lang"),
 			);
-			Object.assign(
-				messages,
-				createViewerMessages(locale),
-			);
+			Object.assign(messages, createViewerMessages(locale));
 		}
 		localeInitialized = true;
 		if (pageArea === undefined || shellElement === undefined) return;
@@ -344,12 +343,16 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 				: subscribeViewerElementConfig(host, (nextConfig) => {
 						config = nextConfig;
 					});
-		const fullscreenButton = shellElement.querySelector<HTMLElement>("[data-control='fullscreen']");
+		const fullscreenButton = shellElement.querySelector<HTMLElement>(
+			"[data-control='fullscreen']",
+		);
 		const detachFullscreen =
 			host !== null && fullscreenButton !== null
 				? fullscreenController.attach(host, shellElement, fullscreenButton)
 				: () => undefined;
-		host?.dispatchEvent(new CustomEvent("ready", { detail: undefined, bubbles: true, composed: true }));
+		host?.dispatchEvent(
+			new CustomEvent("ready", { detail: undefined, bubbles: true, composed: true }),
+		);
 		return () => {
 			detachConfig();
 			detachResponsiveOrder();
@@ -418,7 +421,11 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 		clearZoomAnchor();
 		page = selectedPage;
 		const stageSlot = shellElement?.querySelector<HTMLElement>(".stage-slot");
-		if (stageSlot === null || stageSlot === undefined || getComputedStyle(stageSlot).display !== "none") {
+		if (
+			stageSlot === null ||
+			stageSlot === undefined ||
+			getComputedStyle(stageSlot).display !== "none"
+		) {
 			return;
 		}
 		panelState = closeReaderPanel(panelState);
@@ -612,7 +619,7 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 	{#snippet pagesPanel()}
 		<ThumbnailPanel
 			pageCount={controller.pageCount}
-			currentPages={currentPages}
+			{currentPages}
 			visuals={controller.thumbnailVisuals}
 			onVisiblePagesChange={updateThumbnailPages}
 			onSelectPage={selectThumbnail}
@@ -637,7 +644,7 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 	{/snippet}
 	{#snippet leftToolbar()}
 		<ViewerToolbar
-			page={page}
+			{page}
 			pageCount={controller.pageCount}
 			chapterCount={chapters.length}
 			panel={activePanel}
@@ -645,7 +652,7 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 			enabled={controller.pageCount > 0}
 			canPrevious={page > 1}
 			canNext={canMoveNext}
-			onPageChange={onPageChange}
+			{onPageChange}
 			onTogglePanel={togglePanel}
 			onPrevious={previousPage}
 			onNext={nextPage}
@@ -653,25 +660,21 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 	{/snippet}
 	{#snippet rightToolbar()}
 		<ViewerSettingsToolbar
-		layout={parseLayout(layout) ?? "auto"}
-		fit={parseFit(fit) ?? "page"}
-		zoom={zoom}
-		enabled={controller.pageCount > 0}
-		fullscreen={fullscreenController.active}
-		onLayoutChange={onLayoutChange}
-		onFitChange={onFitChange}
-		onZoomChange={onZoomChange}
-		onResetZoom={onResetZoom}
-		onToggleFullscreen={() => void fullscreenController.toggle()}
-	/>
+			layout={parseLayout(layout) ?? "auto"}
+			fit={parseFit(fit) ?? "page"}
+			{zoom}
+			enabled={controller.pageCount > 0}
+			fullscreen={fullscreenController.active}
+			{onLayoutChange}
+			{onFitChange}
+			{onZoomChange}
+			{onResetZoom}
+			onToggleFullscreen={() => void fullscreenController.toggle()}
+		/>
 	{/snippet}
-	<ReaderToolbarRegions
-		layout={READER_TOOLBAR_LAYOUT}
-		left={leftToolbar}
-		right={rightToolbar}
-	/>
+	<ReaderToolbarRegions layout={READER_TOOLBAR_LAYOUT} left={leftToolbar} right={rightToolbar} />
 	<div class="content-region" data-reader-region="body">
-		<div class="reader-body" class:panel-open={activePanel !== null}>
+		<div class={["reader-body", { "panel-open": activePanel !== null }]}>
 			{#if activePanel !== null}
 				<div class="reader-panel-slot">
 					<ReaderPanel
@@ -694,9 +697,9 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 					{pendingRenderRequestId}
 					{zoom}
 					bind:pageArea
-					onViewportChange={onViewportChange}
-					onZoomGesture={onZoomGesture}
-					onUserScroll={onUserScroll}
+					{onViewportChange}
+					{onZoomGesture}
+					{onUserScroll}
 					onPrevious={previousPage}
 					onNext={nextPage}
 					onRetry={retry}
@@ -713,167 +716,171 @@ import { findCurrentChapter, resolveChapters } from "@/lib/domain/configuration/
 	@layer pamphlet-viewer.base, pamphlet-viewer.components, pamphlet-viewer.layout;
 
 	@layer pamphlet-viewer.base {
-	:host {
-		color: var(--pamphlet-viewer-text);
-		font: 14px/1.5 system-ui, sans-serif;
-		color-scheme: dark;
-		--pamphlet-viewer-text: #e4e7e9;
-		--pamphlet-viewer-border: #3b4148;
-		--pamphlet-viewer-stage: #191c20;
-		--pamphlet-viewer-panel: #24282e;
-		--pamphlet-viewer-toolbar: #24282e;
-		--pamphlet-viewer-accent: #a8c5bc;
-		--pamphlet-viewer-border-width: 1px;
-		--pamphlet-viewer-control-height: 32px;
-		--pamphlet-viewer-touch-target-size: 44px;
-		--pamphlet-viewer-icon-button-width: 34px;
-		--pamphlet-viewer-status-action-height: 34px;
-		--pamphlet-viewer-control-radius: 4px;
-		--pamphlet-viewer-field-radius: 3px;
-		--pamphlet-viewer-panel-radius: 4px;
-		--pamphlet-viewer-control-padding-block: 5px;
-		--pamphlet-viewer-control-padding-inline: 7px;
-		--pamphlet-viewer-control-gap: 6px;
-		--pamphlet-viewer-compact-control-gap: 4px;
-		--pamphlet-viewer-compact-toolbar-gap: 8px;
-		--pamphlet-viewer-compact-menu-gap: 8px;
-		--pamphlet-viewer-popup-offset: 6px;
-		--pamphlet-viewer-toolbar-height: 52px;
-		--pamphlet-viewer-toolbar-gap: 18px;
-		--pamphlet-viewer-toolbar-padding-block: 6px;
-		--pamphlet-viewer-toolbar-padding-inline: 12px;
-		--pamphlet-viewer-compact-toolbar-height: 56px;
-		--pamphlet-viewer-compact-toolbar-padding: 6px;
-		--pamphlet-viewer-control-background: #191c20;
-		--pamphlet-viewer-control-border: var(--pamphlet-viewer-border, #454b52);
-		--pamphlet-viewer-control-hover: #343a41;
-		--pamphlet-viewer-disabled-text: #727981;
-		--pamphlet-viewer-thumbnail-current: #30373b;
-		--pamphlet-viewer-thumbnail-hover: #2c3137;
-		--pamphlet-viewer-focus-ring: 2px solid var(--pamphlet-viewer-accent);
-		--pamphlet-viewer-focus-ring-offset: 1px;
-	}
+		:host {
+			color: var(--pamphlet-viewer-text);
+			font:
+				14px/1.5 system-ui,
+				sans-serif;
+			color-scheme: dark;
+			--pamphlet-viewer-text: #e4e7e9;
+			--pamphlet-viewer-border: #3b4148;
+			--pamphlet-viewer-stage: #191c20;
+			--pamphlet-viewer-panel: #24282e;
+			--pamphlet-viewer-toolbar: #24282e;
+			--pamphlet-viewer-accent: #a8c5bc;
+			--pamphlet-viewer-border-width: 1px;
+			--pamphlet-viewer-control-height: 32px;
+			--pamphlet-viewer-touch-target-size: 44px;
+			--pamphlet-viewer-icon-button-width: 34px;
+			--pamphlet-viewer-status-action-height: 34px;
+			--pamphlet-viewer-control-radius: 4px;
+			--pamphlet-viewer-field-radius: 3px;
+			--pamphlet-viewer-panel-radius: 4px;
+			--pamphlet-viewer-control-padding-block: 5px;
+			--pamphlet-viewer-control-padding-inline: 7px;
+			--pamphlet-viewer-control-gap: 6px;
+			--pamphlet-viewer-compact-control-gap: 4px;
+			--pamphlet-viewer-compact-toolbar-gap: 8px;
+			--pamphlet-viewer-compact-menu-gap: 8px;
+			--pamphlet-viewer-popup-offset: 6px;
+			--pamphlet-viewer-toolbar-height: 52px;
+			--pamphlet-viewer-toolbar-gap: 18px;
+			--pamphlet-viewer-toolbar-padding-block: 6px;
+			--pamphlet-viewer-toolbar-padding-inline: 12px;
+			--pamphlet-viewer-compact-toolbar-height: 56px;
+			--pamphlet-viewer-compact-toolbar-padding: 6px;
+			--pamphlet-viewer-control-background: #191c20;
+			--pamphlet-viewer-control-border: var(--pamphlet-viewer-border, #454b52);
+			--pamphlet-viewer-control-hover: #343a41;
+			--pamphlet-viewer-disabled-text: #727981;
+			--pamphlet-viewer-thumbnail-current: #30373b;
+			--pamphlet-viewer-thumbnail-hover: #2c3137;
+			--pamphlet-viewer-focus-ring: 2px solid var(--pamphlet-viewer-accent);
+			--pamphlet-viewer-focus-ring-offset: 1px;
+		}
 	}
 
 	@layer pamphlet-viewer.layout {
-	:host {
-		display: block;
-		width: 100%;
-		min-width: 0;
-		min-height: 22rem;
+		:host {
+			display: block;
+			width: 100%;
+			min-width: 0;
+			min-height: 22rem;
 
-		&:fullscreen {
+			&:fullscreen {
+				width: 100vw !important;
+				height: 100dvh !important;
+				min-height: 0 !important;
+				background: var(--pamphlet-viewer-stage);
+			}
+		}
+
+		:host([data-fullscreen-fallback]) {
+			position: fixed;
+			z-index: 2147483000;
+			inset: 0;
 			width: 100vw !important;
 			height: 100dvh !important;
 			min-height: 0 !important;
 			background: var(--pamphlet-viewer-stage);
 		}
-	}
 
-	:host([data-fullscreen-fallback]) {
-		position: fixed;
-		z-index: 2147483000;
-		inset: 0;
-		width: 100vw !important;
-		height: 100dvh !important;
-		min-height: 0 !important;
-		background: var(--pamphlet-viewer-stage);
-	}
-
-	.viewer-shell {
-		box-sizing: border-box;
-		display: grid;
-		-webkit-user-select: none;
-		user-select: none;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-		width: 100%;
-		height: 100%;
-		min-height: inherit;
-		container-name: pamphlet-reader reader-toolbar;
-		container-type: inline-size;
-		overflow: hidden;
-		border: var(--pamphlet-viewer-border-width) solid var(--pamphlet-viewer-border);
-		background: var(--pamphlet-viewer-stage);
-
-		:global(:is(input, textarea, select, [contenteditable]:not([contenteditable="false"]))) {
-			-webkit-user-select: text;
-			user-select: text;
-		}
-
-		.content-region {
-			grid-column: 1 / -1;
-			grid-row: 3;
-			display: flex;
-			min-width: 0;
-			min-height: 0;
-		}
-
-		.status-region {
-			grid-column: 1 / -1;
-			grid-row: 4;
-		}
-
-		&:popover-open {
-			position: fixed;
-			inset: 0;
-			width: 100vw;
-			height: 100dvh;
-			max-width: none;
-			max-height: none;
-			margin: 0;
-			border: 0;
-			background: var(--pamphlet-viewer-stage);
-		}
-
-		.reader-body {
+		.viewer-shell {
 			box-sizing: border-box;
 			display: grid;
-			grid-template-columns: minmax(0, 1fr);
-			flex: 1 1 auto;
-			min-width: 0;
-			min-height: 0;
+			-webkit-user-select: none;
+			user-select: none;
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+			width: 100%;
+			height: 100%;
+			min-height: inherit;
+			container-name: pamphlet-reader reader-toolbar;
+			container-type: inline-size;
+			overflow: hidden;
+			border: var(--pamphlet-viewer-border-width) solid var(--pamphlet-viewer-border);
+			background: var(--pamphlet-viewer-stage);
 
-			&.panel-open {
-				grid-template-columns: 256px minmax(0, 1fr);
+			:global(
+				:is(input, textarea, select, [contenteditable]:not([contenteditable="false"]))
+			) {
+				-webkit-user-select: text;
+				user-select: text;
 			}
 
-			.reader-panel-slot {
+			.content-region {
+				grid-column: 1 / -1;
+				grid-row: 3;
 				display: flex;
-				flex-direction: column;
 				min-width: 0;
 				min-height: 0;
 			}
 
-			.stage-slot {
-				display: flex;
-				flex-direction: column;
+			.status-region {
+				grid-column: 1 / -1;
+				grid-row: 4;
+			}
+
+			&:popover-open {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				height: 100dvh;
+				max-width: none;
+				max-height: none;
+				margin: 0;
+				border: 0;
+				background: var(--pamphlet-viewer-stage);
+			}
+
+			.reader-body {
+				box-sizing: border-box;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				flex: 1 1 auto;
 				min-width: 0;
 				min-height: 0;
+
+				&.panel-open {
+					grid-template-columns: 256px minmax(0, 1fr);
+				}
+
+				.reader-panel-slot {
+					display: flex;
+					flex-direction: column;
+					min-width: 0;
+					min-height: 0;
+				}
+
+				.stage-slot {
+					display: flex;
+					flex-direction: column;
+					min-width: 0;
+					min-height: 0;
+				}
 			}
 		}
-	}
 
-	@container pamphlet-reader (max-width: 700px) {
-		.viewer-shell .content-region {
-			grid-row: 3;
-		}
-
-		.viewer-shell .status-region {
-			grid-row: 4;
-		}
-
-		.viewer-shell .reader-body {
-			flex: 1 1 0;
-		}
-
-		.viewer-shell .reader-body.panel-open {
-			grid-template-columns: minmax(0, 1fr);
-
-			.stage-slot {
-				display: none;
+		@container pamphlet-reader (max-width: 700px) {
+			.viewer-shell .content-region {
+				grid-row: 3;
 			}
-	}
-	}
+
+			.viewer-shell .status-region {
+				grid-row: 4;
+			}
+
+			.viewer-shell .reader-body {
+				flex: 1 1 0;
+			}
+
+			.viewer-shell .reader-body.panel-open {
+				grid-template-columns: minmax(0, 1fr);
+
+				.stage-slot {
+					display: none;
+				}
+			}
+		}
 	}
 </style>

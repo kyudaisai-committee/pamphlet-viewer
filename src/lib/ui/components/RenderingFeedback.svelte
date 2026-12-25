@@ -44,8 +44,7 @@
 			max-width: calc(100% - 32px);
 			margin-inline: auto;
 			padding: 8px 12px;
-			border: var(--pamphlet-viewer-border-width) solid
-				var(--pamphlet-viewer-border, #3b4148);
+			border: var(--pamphlet-viewer-border-width) solid var(--pamphlet-viewer-border, #3b4148);
 			border-radius: var(--pamphlet-viewer-control-radius, 4px);
 			background: var(--pamphlet-viewer-toolbar, #24282e);
 			color: var(--pamphlet-viewer-text, #e4e7e9);
